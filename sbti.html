@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBTI趣味人格测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 28px;
+        }
+        .question {
+            margin: 20px 0;
+            padding: 18px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .q-title {
+            font-size: 17px;
+            margin-bottom: 12px;
+            color: #222;
+            font-weight: 500;
+        }
+        .option {
+            margin: 10px 0;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 8px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .option:hover {
+            background: #e9ecef;
+        }
+        button {
+            display: block;
+            width: 100%;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: opacity 0.2s;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .result-box {
+            margin-top: 30px;
+            padding: 25px;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            display: none;
+            background: #fdfdfd;
+        }
+        .result-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .result-desc p {
+            line-height: 1.8;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .q-title {
+                font-size: 16px;
+            }
+            .option {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ SBTI趣味人格测试 ✨</h1>
+        <div id="quiz-box">
+            <!-- 题目由JS动态生成 -->
+        </div>
+        <button id="submitBtn">提交答案，查看我的人格类型</button>
+
+        <!-- 结果展示区域 -->
+        <div class="result-box" id="resultBox">
+            <div class="result-title" id="typeName"></div>
+            <div class="result-desc" id="typeDesc"></div>
+            <button class="btn-secondary" id="restartBtn">重新测试</button>
+        </div>
+    </div>
+
+    <script>
+        // 15道SBTI风格测试题
+        const questionList = [
+            {q:"周末突然多出半天空闲，你会？",a:"立刻约朋友出门嗨皮",b:"看心情决定",c:"宅家躺着刷手机/补觉"},
+            {q:"做选择时，你更倾向？",a:"凭直觉和心情来",b:"随便选一个",c:"反复权衡利弊"},
+            {q:"遇到突发状况，你的反应是？",a:"立刻吐槽+找人求助",b:"先愣一下再处理",c:"冷静分析再行动"},
+            {q:"日常做事风格？",a:"随性躺平，走一步看一步",b:"有个大概计划",c:"提前列好清单，按流程来"},
+            {q:"面对新鲜事物？",a:"好奇拉满，第一个冲上去",b:"观望一阵再说",c:"拒绝改变，坚持老习惯"},
+            {q:"和陌生人相处时？",a:"主动搭话，社牛附体",b:"礼貌回应，保持距离",c:"能不说话就不说话"},
+            {q:"情绪低落时，你会？",a:"找人疯狂吐槽/大哭一场",b:"自己听音乐/看剧缓解",c:"独自消化，谁也不说"},
+            {q:"学习/工作时？",a:"边玩边做，效率随缘",b:"偶尔摸鱼偶尔认真",c:"专注到底，不被打扰"},
+            {q:"桌面/房间状态？",a:"乱中有序，东西随手放",b:"大致整齐",c:"一尘不染，分类收纳"},
+            {q:"看待理想和现实？",a:"浪漫至上，我命由我不由天",b:"平衡两者，活在当下",c:"认清现实，脚踏实地"},
+            {q:"团队合作中？",a:"主动当组织者/气氛组",b:"配合大家的安排",c:"默默干活，不想出风头"},
+            {q:"消费观念？",a:"开心就好，及时行乐",b:"按需消费，偶尔冲动",c:"精打细算，优先存钱"},
+            {q:"被人误解时？",a:"当场就想解释清楚",b:"看情况再说",c:"懒得解释，懂的都懂"},
+			{q:"空闲时间更爱？",a:"出门探店/逛街/社交",b:"动静结合，看当天状态",c:"宅家追剧/打游戏/看书"},
+			            {q:"别人评价你，更可能是？",a:"热情有趣但三分钟热度",b:"随和佛系没脾气",c:"靠谱认真但有点慢热"}
+			        ];
+			
+			        // SBTI人格类型库（按总分区间划分）
+			        const typeList = [
+			            {
+			                min:15,max:22,
+			                name:"🎉 快乐显眼包型 SBTI-01",
+			                desc:`
+			                <p><strong>核心解读：</strong>天生的社交牛X症，情绪价值输出机，走到哪热闹到哪。人生信条就是“开心最重要”，永远对世界充满好奇。</p>
+			                <p><strong>性格优势：</strong>乐观开朗、感染力强、适应力拉满、自带社交buff，能快速和任何人打成一片。</p>
+			                <p><strong>存在短板：</strong>做事三分钟热度，容易冲动消费/做决定，偶尔会因为太外向忽略别人感受。</p>
+			                <p><strong>适合方向：</strong>活动策划、自媒体、销售、主播、市场运营、需要活跃气氛的岗位。</p>
+			                `
+			            },
+			            {
+			                min:23,max:32,
+			                name:"😌 佛系人间摆烂型 SBTI-02",
+			                desc:`
+			                <p><strong>核心解读：</strong>情绪稳定的天花板，人间清醒的“老好人”，既不卷也不躺，主打一个“随遇而安”。</p>
+			                <p><strong>性格优势：</strong>情商高、同理心强、脾气好、能屈能伸，是朋友眼里的“树洞”和“和事佬”。</p>
+			                <p><strong>存在短板：</strong>偶尔会因为太佛系而拖延，关键时刻容易犹豫不决，不敢争取自己的利益。</p>
+			                <p><strong>适合方向：</strong>行政、人事、客服、教师、文职、综合管理类，需要耐心和沟通的岗位。</p>
+			                `
+			            },
+			            {
+			                min:33,max:45,
+			                name:"🤫 高冷社恐学霸型 SBTI-03",
+			                desc:`
+			                <p><strong>核心解读：</strong>自带结界的“宅家党”，内心戏丰富的深度思考者，比起热闹的人群，更偏爱独处的时光。</p>
+			                <p><strong>性格优势：</strong>专注度高、逻辑清晰、自律靠谱、细节控，做事稳准狠，是团队里的“定海神针”。</p>
+			                <p><strong>存在短板：</strong>慢热被动，不擅长主动社交，容易被贴上“高冷”标签，偶尔会过度内耗。</p>
+			                <p><strong>适合方向：</strong>技术开发、设计、文案、数据分析、科研、手工创作等需要专注的岗位。</p>
+			                `
+			            }
+			        ];
+			
+			        // 渲染题目
+			        const quizBox = document.getElementById("quiz-box");
+			        questionList.forEach((item,index)=>{
+			            let html = `
+			                <div class="question">
+			                    <div class="q-title">第${index+1}题：${item.q}</div>
+			                    <div class="option">
+			                        <input type="radio" name="q${index}" value="1"> A. ${item.a}
+			                    </div>
+			                    <div class="option">
+			                        <input type="radio" name="q${index}" value="2"> B. ${item.b}
+			                    </div>
+			                    <div class="option">
+			                        <input type="radio" name="q${index}" value="3"> C. ${item.c}
+			                    </div>
+			                </div>
+			            `;
+			            quizBox.innerHTML += html;
+			        });
+			
+			        // 提交按钮事件
+			        const submitBtn = document.getElementById("submitBtn");
+			        const resultBox = document.getElementById("resultBox");
+			        const typeName = document.getElementById("typeName");
+			        const typeDesc = document.getElementById("typeDesc");
+			        const restartBtn = document.getElementById("restartBtn");
+			
+			        submitBtn.addEventListener("click",function(){
+			            let total = 0;
+			            for(let i=0;i<questionList.length;i++){
+			                let radios = document.getElementsByName(`q${i}`);
+			                let hasSelect = false;
+			                for(let r of radios){
+			                    if(r.checked){
+			                        total += Number(r.value);
+			                        hasSelect = true;
+			                        break;
+			                    }
+			                }
+			                if(!hasSelect){
+			                    alert(`第${i+1}题还未选择答案，请完成所有题目！`);
+			                    return;
+			                }
+			            }
+			
+			            // 匹配人格类型
+			            let res = typeList.find(t=> total >= t.min && total <= t.max);
+			            typeName.innerText = res.name;
+			            typeDesc.innerHTML = res.desc;
+			            resultBox.style.display = "block";
+			            resultBox.scrollIntoView({behavior:"smooth"});
+			        });
+			
+			        // 重新测试按钮事件
+			        restartBtn.addEventListener("click",function(){
+			            // 清空所有选项
+			            document.querySelectorAll('input[type="radio"]').forEach(radio=>{
+			                radio.checked = false;
+			            });
+			            // 隐藏结果
+			            resultBox.style.display = "none";
+			            // 滚动到顶部
+			            window.scrollTo({top:0,behavior:"smooth"});
+			        });
+			    </script>
+			</body>
+			</html>
